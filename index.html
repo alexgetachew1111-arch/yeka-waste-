@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="am"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>የፐብሊክ ሰርቪስ ፈተና – የካ ክ/ከተማ ፅዳት አስተዳደር</title>
+<style>
+:root{--bg:#f6f7f4;--c:#fff;--t:#1b2a22;--m:#5d6b63;--g:#1f7a4d;--r:#c0392b;--b:#d9ded9;--gold:#b8892b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#101814;--c:#18231d;--t:#e8efe9;--m:#9baba1;--b:#2c3b33}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:16px/1.6 "Noto Sans Ethiopic","Nyala",system-ui,sans-serif}
+.w{max-width:720px;margin:0 auto;padding:16px}
+.card{background:var(--c);border:1px solid var(--b);border-radius:14px;padding:18px;margin-bottom:14px}
+h1{font-size:22px;margin:0 0 6px}h2{font-size:18px;margin:0 0 10px}
+.m{color:var(--m);font-size:14px}
+button,input{font:inherit}
+.btn{background:var(--g);color:#fff;border:0;border-radius:10px;padding:12px 18px;width:100%;cursor:pointer;margin-top:10px}
+.btn.o{background:none;color:var(--g);border:1px solid var(--g)}
+input{width:100%;padding:12px;border:1px solid var(--b);border-radius:10px;background:var(--bg);color:var(--t)}
+.op{display:block;width:100%;text-align:left;background:var(--bg);color:var(--t);border:1px solid var(--b);border-radius:10px;padding:12px;margin-top:8px;cursor:pointer}
+.op.ok{background:#1f7a4d;color:#fff;border-color:#1f7a4d}.op.no{background:var(--r);color:#fff;border-color:var(--r)}
+.bar{height:6px;background:var(--b);border-radius:3px;overflow:hidden;margin-bottom:12px}.bar i{display:block;height:100%;background:var(--g)}
+.tag{display:inline-block;background:var(--g);color:#fff;border-radius:20px;font-size:12px;padding:2px 10px}
+.fb{margin-top:12px;padding:10px;border-radius:10px;font-weight:600}.fb.ok{background:#e1f3e8;color:#145c38}.fb.no{background:#fbe5e2;color:#8e2a1f}
+.row{display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:6px 0;border-bottom:1px solid var(--b)}
+.cert{background:#fffdf6;color:#2a2418;border:6px double var(--gold);padding:22px 14px;text-align:center;border-radius:6px}
+.cert h1{color:#7a5a12;font-size:24px}.cert .nm{font-size:26px;font-weight:700;border-bottom:2px solid var(--gold);display:inline-block;padding:0 14px;margin:8px 0}
+.seal{width:70px;height:70px;border-radius:50%;border:3px solid var(--gold);margin:10px auto;display:flex;align-items:center;justify-content:center;color:var(--gold);font-weight:700;font-size:13px}
+.st{font-size:22px;font-weight:700}.pass{color:#1f7a4d}.fail{color:#c0392b}
+footer{text-align:center;color:var(--m);font-size:14px;padding:14px 0 24px}
+@media print{body *{visibility:hidden}.cert,.cert *{visibility:visible}.cert{position:absolute;left:0;top:0;width:100%}}
+</style></head><body><div class="w" id="app"></div>
+<footer>አዘጋጅ፡ አለልኝ ጌታቸው</footer>
+<script>
+// [ምድብ, ጥያቄ, ትክክለኛ መልስ, ሌሎች ሶስት]
+const Q=[
+["ባህሪ","ከስራ ባልደረባ ጋር በስራ ክፍፍል ቅራኔ ቢፈጠር የመጀመሪያው ተገቢ እርምጃ የቱ ነው?","ከባልደረባው ጋር በግልፅ ተነጋግሮ መፍትሄ መፈለግ",["ወዲያውኑ ለበላይ አለቃ ማማረር","ስራውን ማቆም","ሌሎች ሰራተኞችን ከጎን ማሰለፍ"]],
+["ባህሪ","የስሜታዊ ብልህነት (Emotional Intelligence) አካል ያልሆነው የቱ ነው?","የሌሎችን ስህተት ማጋነን",["ራስን ማወቅ","ራስን መቆጣጠር","ርህራሄ"]],
+["ባህሪ","አለቃ ገንቢ ትችት ሲሰጥህ ተገቢው ባህሪ?","በጥሞና አዳምጦ የሚስተካከለውን ማስተካከል",["ወዲያውኑ ራስን መከላከል","ትችቱን ችላ ማለት","ለሌሎች ሰራተኞች አለቃውን መተቸት"]],
+["ባህሪ","ብዙ ስራዎች በአንድ ጊዜ ሲደራረቡ ምርጥ አካሄድ የቱ ነው?","በአስቸኳይነትና በአስፈላጊነት ማስቀደም",["ቀላሉን ብቻ መስራት","ሁሉንም በአንድ ላይ መጀመር","ለሌላ ሰው ሙሉ በሙሉ መተው"]],
+["ባህሪ","ተነሳሽነት (Initiative) ማለት?","ሳይታዘዙ ለተቋሙ የሚጠቅም ተግባር በኃላፊነት መጀመር",["ትዕዛዝ መጠበቅ ብቻ","የሌሎችን ስራ መቆጣጠር","ስራን ማዘግየት"]],
+["ባህሪ","ተጠያቂነት (Accountability) በተሻለ የሚገለፀው በየትኛው ነው?","ለውሳኔና ለውጤት ሃላፊነት መውሰድ",["ስህተትን ለበታች ማስተላለፍ","ውጤቱን መደበቅ","ሃላፊነትን መሸሽ"]],
+["ቴክኒክ","በቆሻሻ አያያዝ ተዋረድ (Waste Hierarchy) ከፍተኛው ቅድሚያ የሚሰጠው ለየትኛው ነው?","ቆሻሻን መከላከልና መቀነስ",["ማቃጠል","መቅበር","ማስወገድ"]],
+["ቴክኒክ","የባዮዴግሬዳብል (በተፈጥሮ የሚበሰብስ) ቆሻሻ ምሳሌ የቱ ነው?","የምግብ ትርፍራፊ",["የፕላስቲክ ጠርሙስ","ብርጭቆ","ያገለገለ ባትሪ"]],
+["ቴክኒክ","ከሚከተሉት አደገኛ ቆሻሻ (Hazardous waste) የሆነው?","ያገለገለ ባትሪ",["የአትክልት ልጣጭ","ወረቀት","የእንጨት ፍቃፊ"]],
+["ቴክኒክ","ኮምፖስት በትክክል ሲዘጋጅ ዋናው ሂደት የቱ ነው?","በአየር (ኦክስጅን) ባለበት ኦርጋኒክ ቁስ መበስበስ",["ማቃጠል","በኬሚካል መቅለጥ","በውሃ ውስጥ መዘፍዘፍ"]],
+["ቴክኒክ","በቆሻሻ መቅበሪያ ቦታ ሚቴን ጋዝ የሚመነጨው ከምን ነው?","ኦክስጅን በሌለበት የኦርጋኒክ ቆሻሻ መበስበስ",["ከብረት ዝገት","ከብርጭቆ መቅለጥ","ከፀሐይ ሙቀት ብቻ"]],
+["ቴክኒክ","3R ማለት የትኞቹን ያመለክታል?","Reduce, Reuse, Recycle",["Remove, Repair, Replace","Report, Review, Restore","Reject, Retain, Reuse"]],
+["ቴክኒክ","ክፍት ቦታ ላይ ቆሻሻ ማቃጠል ዋነኛ ጉዳቱ ምንድን ነው?","የአየር ብክለትና ጎጂ ጋዞች መልቀቅ",["አፈር ማዳበር","ሙቀት መስጠት","ቆሻሻ ማስወገድ ብቻ"]],
+["ቴክኒክ","በፅዳት ሰራተኞች የግል መከላከያ መሳሪያ (PPE) ዋና ዓላማ?","ከጉዳትና ከበሽታ መከላከል",["ለዩኒፎርም ውበት","ለስራ ፍጥነት","ለክብር ምልክት"]],
+["ቴክኒክ","በፍሳሽ ቆሻሻ ብክለት በቀጥታ የሚስፋፋ የውሃ ወለድ በሽታ የቱ ነው?","ኮሌራ",["ኩፍኝ","ወባ","የስኳር በሽታ"]],
+["ተግባር","በፅዳት ዘመቻ ላይ ያልተጠበቀ ትልቅ የቆሻሻ ክምችት ብታገኝ ምን ታደርጋለህ?","ለሚመለከተው አካል በማሳወቅ በተገቢው መንገድ እንዲነሳ ማድረግ",["ችላ ብሎ ማለፍ","በዚያው ማቃጠል","ወደ ጎረቤት ቦታ መገፍተር"]],
+["ተግባር","የ SMART ግብ አወጣጥ ውስጥ 'M' ምንን ያመለክታል?","Measurable (ሊለካ የሚችል)",["Manageable ብቻ","Moral","Mandatory"]],
+["ተግባር","ጥሩ ሪፖርት ዋና መስፈርት የቱ ነው?","ትክክለኛነትና በማስረጃ የተደገፈ መሆን",["ረጅም መሆን","በቃላት መዋቢያ መሞላት","ጥሩ ብቻ የሚያሳይ መሆን"]],
+["ተግባር","የክትትልና ቁጥጥር ዋና ዓላማ?","በዕቅድና በአፈፃፀም መካከል ያለውን ልዩነት ለይቶ ማስተካከል",["ሰራተኞችን መቅጣት ብቻ","ሪፖርት መሰብሰብ ብቻ","ስራን ማዘግየት"]],
+["ተግባር","ነዋሪ መንገድ ዳር ቆሻሻ ሲደፋ ብታይ ተገቢው እርምጃ?","በትህትና ማስረዳት፣ ካልተስተካከለ በህግ መሰረት ማሳወቅ",["መሳደብ","ዝም ማለት","ራስ መቅጣት"]],
+["ተግባር","የስራ ቦታ ደህንነት ላይ 'አደጋ ሊፈጠር የሚችል ሁኔታን' ቀድሞ መለየት ምን ይባላል?","የአደጋ ስጋት ግምገማ (Risk assessment)",["ጊዜ ማባከን","ቅጣት","ሪፖርት ማዘግየት"]],
+["ስነምግባር","ጉቦ ሲቀርብልህ ተገቢው እርምጃ?","አለመቀበልና ለሚመለከተው አካል ማሳወቅ",["መቀበልና መደበቅ","ግማሹን መቀበል","ለጓደኛ መስጠት"]],
+["ስነምግባር","የጥቅም ግጭት (Conflict of interest) ምሳሌ የቱ ነው?","የዘመድ ድርጅት በግዢ እንዲመረጥ ውሳኔ ላይ መሳተፍ",["በሰዓቱ መግባት","ስልጠና መውሰድ","ሪፖርት ማቅረብ"]],
+["ስነምግባር","የመንግስት ንብረት ለግል ጥቅም መጠቀም ምን ይባላል?","የስነምግባር ጥሰት",["መብት","ተነሳሽነት","ቁጠባ"]],
+["ስነምግባር","የህዝብ አገልግሎት መሰረታዊ መርህ?","ፍትሃዊነት፣ ያለአድልዎ አገልግሎት መስጠት",["ለወዳጅ ቅድሚያ መስጠት","ለከፈለ ብቻ መስጠት","በአቅም ብቻ ማገልገል"]],
+["ስነምግባር","ሙስናን መጠቆም (Whistleblowing) ምንድን ነው?","ህጋዊና ሞራላዊ ግዴታ",["ክህደት","ግላዊ ጉዳይ ብቻ","አማራጭ ስራ"]],
+["ተግባቦት","ውጤታማ ተግባቦት ዋና አካል ያልሆነው የቱ ነው?","ሌላውን ሳይጨርስ ማቋረጥ",["በትኩረት ማዳመጥ","ግልፅ መናገር","ግብረመልስ መስጠት"]],
+["ተግባቦት","የተቆጣ ተገልጋይ ሲገጥምህ ምርጥ አካሄድ?","ረጋ ብሎ ማዳመጥ፣ ማጣራትና መፍትሄ መስጠት",["በድምፅ መመለስ","ችላ ማለት","ወደ ሌላ ሰው መላክ ብቻ"]],
+["ተግባቦት","የአይን ግንኙነት ምን ዓይነት ተግባቦት ነው?","ቃል አልባ (Non-verbal)",["የፅሁፍ","የቃል","ኦፊሴላዊ"]],
+["ተግባቦት","ኦፊሴላዊ ደብዳቤ ሲፃፍ ዋና መስፈርት?","አጭር፣ ግልፅና ትክክለኛ መሆን",["ረጅም መሆን","ስሜታዊ ቃላት መጠቀም","ብዙ ጌጣጌጥ ቃላት"]]
+];
+const PASS=60, app=document.getElementById('app');
+let S={name:'',list:[],i:0,ans:[],done:false};
+const sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function home(){app.innerHTML=`<div class="card"><h1>የፐብሊክ ሰርቪስ ፈተና</h1><div class="m">የካ ክፍለ ከተማ ፅዳት አስተዳደር ፅ/ቤት ሰራተኞች</div><p>ምድቦች፡ ባህሪ፣ ቴክኒክ፣ ተግባር፣ ስነምግባር እና ተግባቦት። ጥያቄዎች ${Q.length}። የማለፊያ ውጤት ${PASS}%።</p><input id="n" placeholder="ሙሉ ስምዎን ያስገቡ"><button class="btn" onclick="start()">ፈተና ጀምር</button></div>`}
+function start(){const n=document.getElementById('n').value.trim();if(!n){alert('እባክዎ ስምዎን ያስገቡ');return}
+S={name:n,list:sh(Q.map((q,k)=>k)),i:0,ans:[],done:false};show()}
+function show(){const q=Q[S.list[S.i]],ops=sh([q[2],...q[3]]);S.cur=ops;S.locked=false;
+app.innerHTML=`<div class="bar"><i style="width:${S.i/S.list.length*100}%"></i></div><div class="card"><span class="tag">${q[0]}</span> <span class="m">${S.i+1} / ${S.list.length}</span><h2 style="margin-top:10px">${esc(q[1])}</h2>${ops.map((o,k)=>`<button class="op" onclick="pick(${k})">${esc(o)}</button>`).join('')}<div id="fb"></div></div>`}
+function pick(k){if(S.locked)return;S.locked=true;const q=Q[S.list[S.i]],ch=S.cur[k],ok=ch===q[2];S.ans.push({q:S.list[S.i],ch,ok});
+document.querySelectorAll('.op').forEach((b,j)=>{if(S.cur[j]===q[2])b.classList.add('ok');else if(j===k)b.classList.add('no')});
+document.getElementById('fb').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?'ራይት ✓ ትክክል ነው!':'ስህተት ✗ ትክክለኛው መልስ፡ '+esc(q[2])}</div><button class="btn" onclick="next()">${S.i+1<S.list.length?'ቀጣይ ጥያቄ':'ውጤት እይ'}</button>`}
+function next(){S.i++;S.i<S.list.length?show():result()}
+function result(){const t=S.ans.length,c=S.ans.filter(a=>a.ok).length,p=Math.round(c/t*100),ps=p>=PASS;
+const cats={};S.ans.forEach(a=>{const k=Q[a.q][0];cats[k]=cats[k]||[0,0];cats[k][1]++;if(a.ok)cats[k][0]++});
+const wr=S.ans.filter(a=>!a.ok);const d=new Date().toLocaleDateString('en-GB');
+app.innerHTML=`<div class="card"><h2>የውጤት ትንተና</h2><div class="st ${ps?'pass':'fail'}">${ps?'አልፈዋል ✓':'አላለፉም ✗'} — ${p}%</div><p class="m">ትክክል፡ ${c} · ስህተት፡ ${t-c} · ጠቅላላ፡ ${t}</p>
+${Object.entries(cats).map(([k,v])=>`<div class="row"><span>${k}</span><b>${v[0]}/${v[1]} (${Math.round(v[0]/v[1]*100)}%)</b></div>`).join('')}</div>
+<div class="card"><h2>የተሳሳቱ ጥያቄዎች (${wr.length})</h2>${wr.length?wr.map(a=>`<div style="margin-bottom:12px"><div>${esc(Q[a.q][1])}</div><div style="color:var(--r)">የእርስዎ መልስ፡ ${esc(a.ch)}</div><div style="color:var(--g)">ትክክለኛ መልስ፡ ${esc(Q[a.q][2])}</div></div>`).join(''):'ሁሉንም ጥያቄዎች በትክክል መልሰዋል! 🎉'}</div>
+<div class="cert"><div class="m" style="color:#6b5d3a">የካ ክፍለ ከተማ ፅዳት አስተዳደር ፅ/ቤት</div><h1>${ps?'የምስክር ወረቀት':'የውጤት ሰርተፍኬት'}</h1><div>የፐብሊክ ሰርቪስ ፈተና ለወሰደ/ች</div><div class="nm">${esc(S.name)}</div><div>ውጤት፡ <b>${c}/${t} (${p}%)</b></div><div class="st ${ps?'pass':'fail'}">${ps?'አልፈዋል':'አላለፉም'}</div><div class="seal">${ps?'ተመስክሯል':'ውጤት'}</div><div class="m" style="color:#6b5d3a">ቀን፡ ${d}</div><div style="margin-top:10px;font-size:14px">አዘጋጅ፡ አለልኝ ጌታቸው</div></div>
+<button class="btn" onclick="window.print()">ሰርተፍኬት አትም / PDF አስቀምጥ</button><button class="btn o" onclick="home()">እንደገና ፈተና ውሰድ</button>`;window.scrollTo(0,0)}
+home();
+</script></body></html>
